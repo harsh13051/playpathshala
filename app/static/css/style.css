@@ -1,0 +1,5 @@
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+.card { border-radius: 8px; }
+@media (max-width:576px) {
+  .container { padding-left: 1rem; padding-right: 1rem; }
+}

@@ -1,5 +1,7 @@
-from app import app, db
-from app.models import User, Course, Enrollment   # adjust import path if needed
+from app import create_app, db
+from app.models import User, Course, Enrollment  # make sure Enrollment exists
+
+app = create_app()
 
 with app.app_context():
     # Reset database
@@ -24,12 +26,12 @@ with app.app_context():
 
     # Courses
     courses = [
-        Course(name="Mathematics", description="Learn basic arithmetic and algebra."),
-        Course(name="English", description="Improve grammar, vocabulary, and comprehension."),
-        Course(name="Hindi", description="Learn Hindi language and literature."),
-        Course(name="Sanskrit", description="Introduction to classical Sanskrit."),
-        Course(name="Science", description="Basic concepts in physics, chemistry, and biology."),
-        Course(name="History", description="World and Indian history overview."),
+        Course(title="Mathematics", description="Learn basic arithmetic and algebra."),
+        Course(title="English", description="Improve grammar, vocabulary, and comprehension."),
+        Course(title="Hindi", description="Learn Hindi language and literature."),
+        Course(title="Sanskrit", description="Introduction to classical Sanskrit."),
+        Course(title="Science", description="Basic concepts in physics, chemistry, and biology."),
+        Course(title="History", description="World and Indian history overview."),
     ]
 
     # Save users and courses

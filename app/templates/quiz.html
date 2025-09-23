@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ quiz.title }} — PlayPathshala{% endblock %}
+
+{% block content %}
+  <h2>{{ quiz.title }}</h2>
+
+  <form method="post" action="{{ url_for('main.quiz', quiz_id=quiz.id) }}">
+    {{ csrf_token() if csrf_token is defined else '' }}
+
+    {% for q in quiz.questions %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <p><strong>Q{{ loop.index }}. {{ q.text }}</strong></p>
+
+          {% set opts = q.choices %}
+          {% for choice in opts %}
+            <div class="form-check">
+              <input class="form-check-input" type="radio" 
+                     name="{{ q.id }}" value="{{ loop.index0 }}">
+              <label class="form-check-label">
+                {{ choice }}
+              </label>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <p>No questions yet for this quiz.</p>
+    {% endfor %}
+
+    <button type="submit" class="btn btn-primary">Submit Quiz</button>
+  </form>
+{% endblock %}

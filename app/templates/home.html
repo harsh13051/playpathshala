@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Courses — PlayPathshala{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h3 class="mb-4">📚 Available Courses</h3>
+  <div class="row">
+    {% for course in courses %}
+    <div class="col-md-4 col-sm-6 mb-3">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">{{ course.title }}</h5>
+          <p class="card-text small text-muted">{{ course.description }}</p>
+          <a href="{{ url_for('main.course_detail', id=course.id) }}" class="btn btn-sm btn-primary">Open</a>
+        </div>
+        <div class="card-footer small text-muted">
+          Class {{ course.grade }} • {{ course.subject }}
+        </div>
+      </div>
+    </div>
+    {% else %}
+      <p>No courses found.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

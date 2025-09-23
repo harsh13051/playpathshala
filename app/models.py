@@ -11,7 +11,7 @@ class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
-    password_hash = db.Column(db.String(128), nullable=False)
+    password_hash = db.Column(db.String(512), nullable=False)  # long enough for hashes
 
     xp = db.Column(db.Integer, default=0)      # gamification: XP points
     points = db.Column(db.Integer, default=0)  # gamification: reward points
@@ -38,9 +38,16 @@ class User(UserMixin, db.Model):
 
 # ----------------- COURSE MODEL -----------------
 class Course(db.Model):
+    __tablename__ = "course"
+
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(200), nullable=False)
     description = db.Column(db.Text)
+
+    # ✅ New fields for Class + Subject
+    grade = db.Column(db.Integer, nullable=False)  # Class 1–10
+    subject = db.Column(db.String(100), nullable=False)  # Math, English, Hindi, Sanskrit
+
     lessons = db.relationship(
         "Lesson", backref="course", lazy=True, cascade="all, delete-orphan"
     )
@@ -48,19 +55,25 @@ class Course(db.Model):
 
 # ----------------- LESSON MODEL -----------------
 class Lesson(db.Model):
+    __tablename__ = "lesson"
+
     id = db.Column(db.Integer, primary_key=True)
     course_id = db.Column(db.Integer, db.ForeignKey("course.id"), nullable=False)
     title = db.Column(db.String(200), nullable=False)
-    content = db.Column(db.Text)
-    order = db.Column(db.Integer, default=0)
+    content = db.Column(db.Text, nullable=False)
+    order = db.Column(db.Integer, default=1)
+
     quiz = db.relationship("Quiz", uselist=False, backref="lesson")
 
 
 # ----------------- QUIZ MODEL -----------------
 class Quiz(db.Model):
+    __tablename__ = "quiz"
+
     id = db.Column(db.Integer, primary_key=True)
     lesson_id = db.Column(db.Integer, db.ForeignKey("lesson.id"), nullable=False)
-    title = db.Column(db.String(200))
+    title = db.Column(db.String(200), nullable=False)
+
     questions = db.relationship(
         "Question", backref="quiz", lazy=True, cascade="all, delete-orphan"
     )
@@ -68,11 +81,13 @@ class Quiz(db.Model):
 
 # ----------------- QUESTION MODEL -----------------
 class Question(db.Model):
+    __tablename__ = "question"
+
     id = db.Column(db.Integer, primary_key=True)
     quiz_id = db.Column(db.Integer, db.ForeignKey("quiz.id"), nullable=False)
-    text = db.Column(db.Text, nullable=False)
+    text = db.Column(db.String(255), nullable=False)
     choices_json = db.Column(db.Text, nullable=False)  # store choices as JSON string
-    correct_index = db.Column(db.Integer, nullable=False, default=0)
+    correct_index = db.Column(db.Integer, nullable=False)
     points = db.Column(db.Integer, default=10)
 
     @property
@@ -85,6 +100,8 @@ class Question(db.Model):
 
 # ----------------- USER PROGRESS MODEL -----------------
 class UserProgress(db.Model):
+    __tablename__ = "user_progress"
+
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"))
     lesson_id = db.Column(db.Integer, db.ForeignKey("lesson.id"))
@@ -95,12 +112,30 @@ class UserProgress(db.Model):
 
 # ----------------- BADGE MODEL -----------------
 class Badge(db.Model):
+    __tablename__ = "badge"
+
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(120), nullable=False)
     description = db.Column(db.Text)
     criteria = db.Column(db.String(120))  # e.g., "Complete 5 lessons"
 
+
+# ----------------- ENROLLMENT MODEL -----------------
+class Enrollment(db.Model):
+    __tablename__ = "enrollment"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    course_id = db.Column(db.Integer, db.ForeignKey("course.id"), nullable=False)
+    enrolled_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    # Relationships
+    user = db.relationship("User", backref="enrollments", lazy=True)
+    course = db.relationship("Course", backref="enrollments", lazy=True)
+
+
 # ----------------- FLASK-LOGIN -----------------
 @login.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
+

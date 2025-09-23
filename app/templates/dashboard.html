@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>Welcome to your Dashboard, {{ current_user.username }}!</h2>
+
+  <div class="card mt-3 p-3 shadow-sm">
+    <h5>Your Stats</h5>
+    <ul>
+      <li>XP: {{ current_user.xp }}</li>
+      <li>Points: {{ current_user.points }}</li>
+      <li>Level: {{ current_user.level }}</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

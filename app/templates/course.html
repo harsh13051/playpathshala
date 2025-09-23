@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} — PlayPathshala{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h3>{{ course.title }}</h3>
+  <p class="text-muted">Class {{ course.grade }} • {{ course.subject }}</p>
+  <p>{{ course.description }}</p>
+
+  <h5 class="mt-4">📖 Lessons</h5>
+  <ul class="list-group">
+    {% for l in course.lessons %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <strong>{{ l.order or loop.index }}. {{ l.title }}</strong>
+          <div class="small text-muted">{{ l.content[:80]|safe }}...</div>
+        </div>
+        <a href="{{ url_for('main.view_lesson', id=l.id) }}" class="btn btn-sm btn-outline-primary">Open</a>
+      </li>
+    {% else %}
+      <li class="list-group-item">No lessons available yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

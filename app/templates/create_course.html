@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>Create Course</h3>
+<form method="post">
+  {{ form.hidden_tag() }}
+  <div class="mb-2">{{ form.title.label }}{{ form.title(class_="form-control") }}</div>
+  <div class="mb-2">{{ form.description.label }}{{ form.description(class_="form-control") }}</div>
+  <button class="btn btn-success">Create</button>
+</form>
+{% endblock %}
